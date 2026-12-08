@@ -115,7 +115,9 @@ class FeeController extends Controller
                 'status' => $newStatus,
             ]);
 
-            return redirect()->route('fees.receipt', $payment)->with('success', "Payment of ₹" . number_format($payAmount, 2) . " received. Receipt No: {$receiptNo}");
+            $currencySymbol = \App\Models\SystemSetting::where('key', 'currency_symbol')->value('value') ?: \App\Support\CountryProfile::currencySymbol();
+
+            return redirect()->route('fees.receipt', $payment)->with('success', "Payment of {$currencySymbol}" . number_format($payAmount, 2) . " received. Receipt No: {$receiptNo}");
         });
     }
 

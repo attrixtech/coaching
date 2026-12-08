@@ -54,10 +54,10 @@
             <div>
                 <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Pending Fee Dues</span>
                 <div class="text-xl font-bold mt-0.5 {{ $pendingFeeBalance > 0 ? 'text-rose-600' : 'text-emerald-600' }}">
-                    ₹{{ number_format($pendingFeeBalance, 2) }}
+                    {{ $appCurrencySymbol ?? \App\Support\CountryProfile::currencySymbol() }}{{ number_format($pendingFeeBalance, 2) }}
                 </div>
                 <div class="text-[10px] text-slate-400 mt-0.5">
-                    Paid: ₹{{ number_format($totalFeePaid, 0) }}
+                    Paid: {{ $appCurrencySymbol ?? \App\Support\CountryProfile::currencySymbol() }}{{ number_format($totalFeePaid, 0) }}
                 </div>
             </div>
             <div class="w-9 h-9 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center text-base">

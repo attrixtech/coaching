@@ -15,7 +15,7 @@
                 </span>
                 <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Welcome, {{ auth()->user()->name }}</h1>
                 <p class="text-xs text-emerald-200 mt-0.5">
-                    Chief Accounts & Cashier Desk &bull; {{ $appInstituteName ?? 'thrumble.coaching' }} Central Campus
+                    Chief Accounts & Cashier Desk &bull; {{ $appInstituteName ?? config('branding.name') }} Central Campus
                 </p>
             </div>
         </div>
@@ -37,7 +37,7 @@
         <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-between">
             <div>
                 <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Gross Fee Collections</span>
-                <div class="text-2xl font-bold text-emerald-600 mt-1">₹{{ number_format($totalCollected, 2) }}</div>
+                <div class="text-2xl font-bold text-emerald-600 mt-1">{{ $appCurrencySymbol ?? \App\Support\CountryProfile::currencySymbol() }}{{ number_format($totalCollected, 2) }}</div>
                 <div class="text-[11px] text-slate-400 mt-1">Total revenue collected</div>
             </div>
             <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl shadow-inner">
@@ -48,7 +48,7 @@
         <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-between">
             <div>
                 <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Today's Inflow</span>
-                <div class="text-2xl font-bold text-slate-900 mt-1">₹{{ number_format($todayCollected, 2) }}</div>
+                <div class="text-2xl font-bold text-slate-900 mt-1">{{ $appCurrencySymbol ?? \App\Support\CountryProfile::currencySymbol() }}{{ number_format($todayCollected, 2) }}</div>
                 <div class="text-[11px] text-slate-400 mt-1 font-mono">Cash drawer active</div>
             </div>
             <div class="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl shadow-inner">
@@ -59,7 +59,7 @@
         <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-between">
             <div>
                 <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Pending Receivables</span>
-                <div class="text-2xl font-bold text-rose-600 mt-1">₹{{ number_format($totalOutstanding, 2) }}</div>
+                <div class="text-2xl font-bold text-rose-600 mt-1">{{ $appCurrencySymbol ?? \App\Support\CountryProfile::currencySymbol() }}{{ number_format($totalOutstanding, 2) }}</div>
                 <div class="text-[11px] text-rose-500 font-semibold mt-1">Unsettled installments</div>
             </div>
             <div class="w-12 h-12 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-xl shadow-inner">
@@ -70,7 +70,7 @@
         <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-between">
             <div>
                 <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Operating Expenses</span>
-                <div class="text-2xl font-bold text-slate-900 mt-1">₹{{ number_format($totalExpenses, 2) }}</div>
+                <div class="text-2xl font-bold text-slate-900 mt-1">{{ $appCurrencySymbol ?? \App\Support\CountryProfile::currencySymbol() }}{{ number_format($totalExpenses, 2) }}</div>
                 <div class="text-[11px] text-slate-400 mt-1">Administrative vouchers</div>
             </div>
             <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl shadow-inner">
@@ -100,7 +100,7 @@
                         <div class="text-[10px] text-slate-400 font-mono">{{ date('d M Y', strtotime($pay->payment_date)) }}</div>
                     </div>
                     <div class="text-right">
-                        <div class="font-bold text-emerald-600 text-sm">₹{{ number_format($pay->amount, 2) }}</div>
+                        <div class="font-bold text-emerald-600 text-sm">{{ $appCurrencySymbol ?? \App\Support\CountryProfile::currencySymbol() }}{{ number_format($pay->amount, 2) }}</div>
                         <span class="text-[10px] font-semibold uppercase bg-slate-100 text-slate-700 px-1.5 py-0.5 rounded">
                             {{ $pay->payment_method }}
                         </span>
@@ -130,7 +130,7 @@
                         <div class="text-[10px] text-slate-400 font-mono">Due Date: {{ date('d M Y', strtotime($due->due_date)) }}</div>
                     </div>
                     <div class="text-right">
-                        <div class="font-bold text-rose-600 text-sm">₹{{ number_format($due->balance_amount, 2) }}</div>
+                        <div class="font-bold text-rose-600 text-sm">{{ $appCurrencySymbol ?? \App\Support\CountryProfile::currencySymbol() }}{{ number_format($due->balance_amount, 2) }}</div>
                         <a href="{{ route('fees.collect', ['due_id' => $due->id]) }}" class="px-2.5 py-1 bg-brand-600 hover:bg-brand-700 text-white rounded text-[10px] font-semibold inline-block mt-1">
                             Collect
                         </a>

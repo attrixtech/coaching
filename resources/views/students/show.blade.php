@@ -19,7 +19,7 @@
                 <div class="text-xs text-slate-500 flex flex-wrap items-center gap-x-4 gap-y-1 mt-1">
                     <span>Admission No: <strong class="text-slate-800 font-mono">{{ $student->admission_no }}</strong></span>
                     <span>Roll No: <strong class="text-slate-800 font-mono">{{ $student->roll_no ?? 'N/A' }}</strong></span>
-                    <span>Campus: <strong class="text-slate-800">{{ $student->branch->name ?? 'Sanjay Place, Agra' }}</strong></span>
+                    <span>Campus: <strong class="text-slate-800">{{ $student->branch->name ?? \App\Support\CountryProfile::city() }}</strong></span>
                 </div>
             </div>
         </div>
@@ -34,12 +34,12 @@
             </div>
             <div>
                 <span class="text-slate-400 block text-[11px]">Total Fee Paid</span>
-                <span class="text-base font-bold text-emerald-600">₹{{ number_format($totalFeePaid, 0) }}</span>
+                <span class="text-base font-bold text-emerald-600">{{ $appCurrencySymbol ?? \App\Support\CountryProfile::currencySymbol() }}{{ number_format($totalFeePaid, 0) }}</span>
             </div>
             <div>
                 <span class="text-slate-400 block text-[11px]">Pending Balance</span>
                 <span class="text-base font-bold {{ $totalFeeBalance > 0 ? 'text-rose-600' : 'text-slate-400' }}">
-                    ₹{{ number_format($totalFeeBalance, 0) }}
+                    {{ $appCurrencySymbol ?? \App\Support\CountryProfile::currencySymbol() }}{{ number_format($totalFeeBalance, 0) }}
                 </span>
             </div>
         </div>
@@ -241,7 +241,7 @@
             <div class="p-5 border-b border-slate-100 flex items-center justify-between">
                 <div>
                     <h2 class="text-sm font-bold text-slate-900">Student Fee Installments Schedule</h2>
-                    <p class="text-xs text-slate-400">Total Agreed Course Fee: ₹{{ number_format($totalFeeAssigned, 2) }}</p>
+                    <p class="text-xs text-slate-400">Total Agreed Course Fee: {{ $appCurrencySymbol ?? \App\Support\CountryProfile::currencySymbol() }}{{ number_format($totalFeeAssigned, 2) }}</p>
                 </div>
             </div>
             <div class="overflow-x-auto">
@@ -264,9 +264,9 @@
                             <td class="px-4 py-3 font-bold text-slate-900">#{{ $due->installment_no }}</td>
                             <td class="px-4 py-3 font-semibold text-slate-800">{{ $due->title }}</td>
                             <td class="px-4 py-3 font-mono text-slate-500">{{ date('d M Y', strtotime($due->due_date)) }}</td>
-                            <td class="px-4 py-3 font-bold">₹{{ number_format($due->net_amount, 2) }}</td>
-                            <td class="px-4 py-3 font-bold text-emerald-600">₹{{ number_format($due->paid_amount, 2) }}</td>
-                            <td class="px-4 py-3 font-bold text-rose-600">₹{{ number_format($due->balance_amount, 2) }}</td>
+                            <td class="px-4 py-3 font-bold">{{ $appCurrencySymbol ?? \App\Support\CountryProfile::currencySymbol() }}{{ number_format($due->net_amount, 2) }}</td>
+                            <td class="px-4 py-3 font-bold text-emerald-600">{{ $appCurrencySymbol ?? \App\Support\CountryProfile::currencySymbol() }}{{ number_format($due->paid_amount, 2) }}</td>
+                            <td class="px-4 py-3 font-bold text-rose-600">{{ $appCurrencySymbol ?? \App\Support\CountryProfile::currencySymbol() }}{{ number_format($due->balance_amount, 2) }}</td>
                             <td class="px-4 py-3">
                                 <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase {{ $due->status === 'paid' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200' }}">
                                     {{ $due->status }}
@@ -307,7 +307,7 @@
                         <tr class="hover:bg-slate-50/70">
                             <td class="px-4 py-3 font-mono font-bold text-brand-700">{{ $pay->receipt_no }}</td>
                             <td class="px-4 py-3 font-mono text-slate-500">{{ date('d M Y', strtotime($pay->payment_date)) }}</td>
-                            <td class="px-4 py-3 font-bold text-emerald-600">₹{{ number_format($pay->amount, 2) }}</td>
+                            <td class="px-4 py-3 font-bold text-emerald-600">{{ $appCurrencySymbol ?? \App\Support\CountryProfile::currencySymbol() }}{{ number_format($pay->amount, 2) }}</td>
                             <td class="px-4 py-3">
                                 <span class="uppercase font-semibold text-slate-600">{{ $pay->payment_method }}</span>
                                 <span class="text-[11px] text-slate-400 font-mono ml-1">({{ $pay->transaction_reference }})</span>

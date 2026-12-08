@@ -52,7 +52,7 @@
         <div class="bg-white p-3.5 rounded-xl border border-slate-200/80 shadow-xs flex items-center justify-between">
             <div>
                 <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Total Contract Dues</span>
-                <div class="text-lg font-bold text-slate-900 mt-0.5">₹{{ number_format($totalDuesAmount, 2) }}</div>
+                <div class="text-lg font-bold text-slate-900 mt-0.5">{{ $appCurrencySymbol ?? \App\Support\CountryProfile::currencySymbol() }}{{ number_format($totalDuesAmount, 2) }}</div>
                 <span class="text-[10px] text-slate-400">Total invoiced installments</span>
             </div>
             <div class="w-9 h-9 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center text-sm">
@@ -63,7 +63,7 @@
         <div class="bg-white p-3.5 rounded-xl border border-slate-200/80 shadow-xs flex items-center justify-between">
             <div>
                 <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Total Fee Collected</span>
-                <div class="text-lg font-bold text-emerald-600 mt-0.5">₹{{ number_format($totalCollected, 2) }}</div>
+                <div class="text-lg font-bold text-emerald-600 mt-0.5">{{ $appCurrencySymbol ?? \App\Support\CountryProfile::currencySymbol() }}{{ number_format($totalCollected, 2) }}</div>
                 <span class="text-[10px] text-emerald-600 font-medium">Settled cashier payments</span>
             </div>
             <div class="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center text-sm">
@@ -74,7 +74,7 @@
         <div class="bg-white p-3.5 rounded-xl border border-slate-200/80 shadow-xs flex items-center justify-between">
             <div>
                 <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Total Outstanding Balance</span>
-                <div class="text-lg font-bold text-rose-600 mt-0.5">₹{{ number_format($totalOutstanding, 2) }}</div>
+                <div class="text-lg font-bold text-rose-600 mt-0.5">{{ $appCurrencySymbol ?? \App\Support\CountryProfile::currencySymbol() }}{{ number_format($totalOutstanding, 2) }}</div>
                 <span class="text-[10px] text-rose-500 font-medium">Pending receivable</span>
             </div>
             <div class="w-9 h-9 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center text-sm">
@@ -150,10 +150,10 @@
                         <td class="px-3 py-2 font-mono text-[11px] text-slate-600">
                             {{ date('d M Y', strtotime($due->due_date)) }}
                         </td>
-                        <td class="px-3 py-2 font-bold text-slate-900">₹{{ number_format($due->net_amount, 2) }}</td>
-                        <td class="px-3 py-2 font-bold text-emerald-600">₹{{ number_format($due->paid_amount, 2) }}</td>
+                        <td class="px-3 py-2 font-bold text-slate-900">{{ $appCurrencySymbol ?? \App\Support\CountryProfile::currencySymbol() }}{{ number_format($due->net_amount, 2) }}</td>
+                        <td class="px-3 py-2 font-bold text-emerald-600">{{ $appCurrencySymbol ?? \App\Support\CountryProfile::currencySymbol() }}{{ number_format($due->paid_amount, 2) }}</td>
                         <td class="px-3 py-2 font-bold {{ $due->balance_amount > 0 ? 'text-rose-600' : 'text-slate-400' }}">
-                            ₹{{ number_format($due->balance_amount, 2) }}
+                            {{ $appCurrencySymbol ?? \App\Support\CountryProfile::currencySymbol() }}{{ number_format($due->balance_amount, 2) }}
                         </td>
                         <td class="px-3 py-2">
                             @php
@@ -230,7 +230,7 @@
                 </div>
                 <div class="text-right">
                     <span class="text-[10px] text-indigo-700 font-semibold block" x-text="selectedDue.title"></span>
-                    <span class="font-bold text-rose-600 text-sm">₹<span x-text="parseFloat(selectedDue.balance).toLocaleString('en-IN', {minimumFractionDigits: 2})"></span></span>
+                    <span class="font-bold text-rose-600 text-sm">{{ $appCurrencySymbol ?? \App\Support\CountryProfile::currencySymbol() }}<span x-text="parseFloat(selectedDue.balance).toLocaleString('{{ str_replace('_', '-', \App\Support\CountryProfile::currencyLocale()) }}', {minimumFractionDigits: 2})"></span></span>
                 </div>
             </div>
 
@@ -246,9 +246,9 @@
                     </div>
 
                     <div>
-                        <label class="block font-semibold text-slate-700 mb-1">Amount Being Collected (₹) <span class="text-rose-500">*</span></label>
+                        <label class="block font-semibold text-slate-700 mb-1">Amount Being Collected ({{ $appCurrencySymbol ?? \App\Support\CountryProfile::currencySymbol() }}) <span class="text-rose-500">*</span></label>
                         <div class="relative">
-                            <span class="absolute left-2.5 top-1.5 text-slate-400 font-bold">₹</span>
+                            <span class="absolute left-2.5 top-1.5 text-slate-400 font-bold">{{ $appCurrencySymbol ?? \App\Support\CountryProfile::currencySymbol() }}</span>
                             <input type="number" step="0.01" min="1" :max="selectedDue.balance" name="amount" x-model.number="amount" required class="w-full pl-6 pr-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg font-bold text-slate-900 text-sm focus:bg-white focus:ring-1 focus:ring-brand-500 focus:outline-none">
                         </div>
                     </div>

@@ -109,8 +109,8 @@ return [
     */
 
     'from' => [
-        'address' => env('MAIL_FROM_ADDRESS', 'info@thrumble.coaching'),
-        'name' => env('MAIL_FROM_NAME', 'Example'),
+        'address' => env('MAIL_FROM_ADDRESS', env('APP_BRAND_EMAIL', 'info@example.com')),
+        'name' => env('MAIL_FROM_NAME', env('APP_BRAND_NAME', env('APP_NAME', 'Coaching Institute Suite'))),
     ],
 
 ];

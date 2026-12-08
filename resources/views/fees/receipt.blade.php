@@ -27,9 +27,17 @@
                     <i class="fa-solid fa-graduation-cap"></i>
                 </div>
                 <div>
-                    <h1 class="text-xl font-black text-slate-900 uppercase tracking-tight">{{ $appInstituteName ?? 'thrumble.coaching' }}</h1>
-                    <div class="text-[11px] text-slate-500 font-medium">{{ $systemSettings['institute_tagline'] ?? $appInstitute?->tagline ?? 'Premier Institute for Tech, Management & Competitive Coaching' }}</div>
-                    <div class="text-[10px] text-slate-400 font-mono mt-0.5">GSTIN: {{ $systemSettings['gstin'] ?? $appCompany?->gstin ?? '09AAACT1234F1Z5' }} &bull; PAN: {{ $appCompany?->pan_number ?? 'AAACT1234F' }}</div>
+                    @php
+                        $taxIdValue = $systemSettings['gstin'] ?? $appCompany?->gstin ?? \App\Support\CountryProfile::taxId();
+                        $receiptCurrencySymbol = $appCurrencySymbol ?? \App\Support\CountryProfile::currencySymbol();
+                        $receiptCurrencyCode = $appCurrencyCode ?? \App\Support\CountryProfile::currencyCode();
+                    @endphp
+                    <h1 class="text-xl font-black text-slate-900 uppercase tracking-tight">{{ $appInstituteName ?? config('branding.name') }}</h1>
+                    <div class="text-[11px] text-slate-500 font-medium">{{ $systemSettings['institute_tagline'] ?? $appInstitute?->tagline ?? config('branding.tagline') }}</div>
+                    <div class="text-[10px] text-slate-400 font-mono mt-0.5">
+                        @if($taxIdValue){{ \App\Support\CountryProfile::taxIdLabel() }}: {{ $taxIdValue }}@endif
+                        @if($appCompany?->pan_number) &bull; Reg ID: {{ $appCompany->pan_number }}@endif
+                    </div>
                 </div>
             </div>
 
@@ -55,7 +63,7 @@
             <div class="space-y-1.5">
                 <span class="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Academic Details</span>
                 <div class="text-sm font-bold text-brand-700">{{ $payment->student->latestAdmission->course->name ?? 'Course' }}</div>
-                <div class="text-[11px] text-slate-600">Campus: <strong>{{ $payment->student->branch->name ?? 'Sanjay Place, Agra' }}</strong></div>
+                <div class="text-[11px] text-slate-600">Campus: <strong>{{ $payment->student->branch->name ?? \App\Support\CountryProfile::city() }}</strong></div>
                 <div class="text-[11px] text-slate-600">Payment Mode: <strong class="uppercase">{{ $payment->payment_method }}</strong></div>
                 <div class="text-[11px] text-slate-600">Reference: <span class="font-mono">{{ $payment->transaction_reference ?? 'DIRECT-CASH' }}</span></div>
             </div>
@@ -68,7 +76,7 @@
                     <th class="py-2 font-bold">#</th>
                     <th class="py-2 font-bold">Fee Description</th>
                     <th class="py-2 font-bold text-center">Installment Period</th>
-                    <th class="py-2 font-bold text-right">Amount (INR)</th>
+                    <th class="py-2 font-bold text-right">Amount ({{ $receiptCurrencyCode }})</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-slate-100">
@@ -76,24 +84,24 @@
                     <td class="py-4 font-mono">1</td>
                     <td class="py-4 font-semibold text-slate-900">
                         {{ $payment->feeDue->title ?? 'Tuition Fee Installment Settlement' }}
-                        <span class="block text-[10px] font-normal text-slate-400">Course tuition inclusive of 18% GST (CGST 9% + SGST 9%)</span>
+                        <span class="block text-[10px] font-normal text-slate-400">Course tuition inclusive of {{ \App\Support\CountryProfile::taxRate() }}% {{ \App\Support\CountryProfile::taxLabel() }}</span>
                     </td>
                     <td class="py-4 text-center font-mono">Period #{{ $payment->feeDue->installment_no ?? 1 }}</td>
-                    <td class="py-4 text-right font-bold text-slate-900 text-sm font-mono">₹{{ number_format($payment->amount, 2) }}</td>
+                    <td class="py-4 text-right font-bold text-slate-900 text-sm font-mono">{{ $receiptCurrencySymbol }}{{ number_format($payment->amount, 2) }}</td>
                 </tr>
             </tbody>
             <tfoot>
                 <tr class="border-t-2 border-slate-900">
                     <td colspan="3" class="py-3 text-right font-bold uppercase text-slate-600">Total Net Settled Amount:</td>
-                    <td class="py-3 text-right font-black text-lg text-emerald-600 font-mono">₹{{ number_format($payment->amount, 2) }}</td>
+                    <td class="py-3 text-right font-black text-lg text-emerald-600 font-mono">{{ $receiptCurrencySymbol }}{{ number_format($payment->amount, 2) }}</td>
                 </tr>
             </tfoot>
         </table>
 
         <!-- Amount In Words -->
         <div class="p-3 bg-slate-50 rounded-lg border border-slate-200/80 text-[11px]">
-            <span class="font-bold text-slate-600">Amount in Words:</span>
-            <span class="italic font-medium text-slate-800 ml-1">Indian Rupees {{ number_format($payment->amount, 2) }} Only</span>
+            <span class="font-bold text-slate-600">Amount Summary:</span>
+            <span class="italic font-medium text-slate-800 ml-1">{{ $receiptCurrencyCode }} {{ number_format($payment->amount, 2) }} Only</span>
         </div>
 
         <!-- Signatures & Disclaimer -->
@@ -102,6 +110,9 @@
                 <p>&bull; This is a computer generated official tax receipt.</p>
                 <p>&bull; Fees once paid are non-refundable as per institute terms & conditions.</p>
                 <p>&bull; Retain this receipt for certificate & examination clearance.</p>
+                @if(config('branding.powered_by'))
+                    <p class="pt-1 text-slate-500">{{ config('branding.powered_by') }}</p>
+                @endif
             </div>
 
             <div class="text-center">

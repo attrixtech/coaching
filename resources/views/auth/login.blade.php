@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sign In — {{ $appInstituteName ?? 'thrumble.coaching' }}</title>
+    <title>Sign In — {{ $appInstituteName ?? config('branding.name') }}</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <style>
@@ -18,8 +18,8 @@
             <div class="w-12 h-12 mx-auto mb-2 rounded-xl bg-white/10 backdrop-blur-md flex items-center justify-center shadow-md border border-white/20">
                 <i class="fa-solid fa-graduation-cap text-2xl text-indigo-300"></i>
             </div>
-            <h1 class="text-xl font-bold tracking-tight">{{ $appInstituteName ?? 'thrumble.coaching' }}</h1>
-            <p class="text-xs text-indigo-200 mt-0.5">{{ $systemSettings['institute_tagline'] ?? 'Coaching Institute & Learning Management System' }}</p>
+            <h1 class="text-xl font-bold tracking-tight">{{ $appInstituteName ?? config('branding.name') }}</h1>
+            <p class="text-xs text-indigo-200 mt-0.5">{{ $systemSettings['institute_tagline'] ?? config('branding.tagline') }}</p>
         </div>
 
         <div class="p-6">
@@ -48,8 +48,8 @@
                     </label>
                     <div class="relative">
                         <i class="fa-regular fa-user absolute left-3 top-2.5 text-slate-400 text-sm"></i>
-                        <input type="text" name="email" value="{{ old('email', 'admin@thrumble.coaching') }}" required 
-                               placeholder="e.g. admin@thrumble.coaching or student1.aditya@thrumble.coaching"
+                        <input type="text" name="email" value="{{ old('email', \App\Support\CountryProfile::demoEmail('admin')) }}" required 
+                               placeholder="e.g. {{ \App\Support\CountryProfile::demoEmail('admin') }} or {{ \App\Support\CountryProfile::demoEmail('student') }}"
                                class="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs focus:ring-2 focus:ring-indigo-600 focus:bg-white focus:outline-none transition">
                     </div>
                 </div>
@@ -92,7 +92,7 @@
                         </div>
                         <div>
                             <div class="font-bold text-xs text-emerald-900 group-hover:text-emerald-950">Student Academic Portal</div>
-                            <div class="text-[10px] text-emerald-700">Aditya Rao &bull; Dues, Classes & Scorecards</div>
+                            <div class="text-[10px] text-emerald-700">Demo Student &bull; Dues, Classes & Scorecards</div>
                         </div>
                     </div>
                     <span class="text-[10px] bg-white border border-emerald-200 text-emerald-700 px-2 py-0.5 rounded-full font-bold">1-Click</span>
@@ -135,13 +135,38 @@
             </div>
 
             <!-- Credits -->
+            @php
+                $footerCopyright = config('branding.footer.copyright') ?: ('© ' . date('Y') . ' ' . ($appInstituteName ?? config('branding.name')));
+                $footerLocation = trim(($systemSettings['institute_city'] ?? $appCompany?->city ?? \App\Support\CountryProfile::city()) . ', ' . ($systemSettings['institute_state'] ?? $appCompany?->state ?? \App\Support\CountryProfile::state()), ', ');
+                $showFooterCredits = config('branding.footer.show_credits');
+                $creditText = config('branding.footer.credit_text');
+                $creditUrl = config('branding.footer.credit_url');
+                $secondaryCreditText = config('branding.footer.secondary_credit_text');
+                $secondaryCreditUrl = config('branding.footer.secondary_credit_url');
+            @endphp
             <div class="mt-4 pt-3 border-t border-slate-100 text-center text-[10px] text-slate-400 space-y-0.5">
-                <div>&copy; {{ date('Y') }} {{ $appInstituteName ?? 'thrumble.coaching' }} &bull; Agra, Uttar Pradesh</div>
-                <div>
-                    Developed by <a href="https://www.attrixtech.com" target="_blank" rel="noopener noreferrer" class="font-semibold text-slate-600 hover:text-indigo-600 transition">Attrix Technologies</a>
-                    &bull;
-                    Marketed by <a href="https://www.infusionn.in" target="_blank" rel="noopener noreferrer" class="font-semibold text-slate-600 hover:text-indigo-600 transition">Infusionn Pvt. Ltd.</a>
-                </div>
+                <div>{{ $footerCopyright }}@if($footerLocation) &bull; {{ $footerLocation }}@endif</div>
+                @if($showFooterCredits && ($creditText || $secondaryCreditText))
+                    <div>
+                        @if($creditText)
+                            @if($creditUrl)
+                                <a href="{{ $creditUrl }}" target="_blank" rel="noopener noreferrer" class="font-semibold text-slate-600 hover:text-indigo-600 transition">{{ $creditText }}</a>
+                            @else
+                                <span class="font-semibold text-slate-600">{{ $creditText }}</span>
+                            @endif
+                        @endif
+                        @if($creditText && $secondaryCreditText)
+                            &bull;
+                        @endif
+                        @if($secondaryCreditText)
+                            @if($secondaryCreditUrl)
+                                <a href="{{ $secondaryCreditUrl }}" target="_blank" rel="noopener noreferrer" class="font-semibold text-slate-600 hover:text-indigo-600 transition">{{ $secondaryCreditText }}</a>
+                            @else
+                                <span class="font-semibold text-slate-600">{{ $secondaryCreditText }}</span>
+                            @endif
+                        @endif
+                    </div>
+                @endif
             </div>
         </div>
     </div>

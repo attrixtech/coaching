@@ -37,8 +37,8 @@
 
         <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
             <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Course Tuition Fee</span>
-            <div class="text-xl font-bold text-slate-900 mt-1">₹{{ number_format($course->total_fee, 2) }}</div>
-            <span class="text-xs text-slate-400">Base: ₹{{ number_format($course->base_fee) }} + {{ $course->gst_percentage }}% GST</span>
+            <div class="text-xl font-bold text-slate-900 mt-1">{{ $appCurrencySymbol ?? \App\Support\CountryProfile::currencySymbol() }}{{ number_format($course->total_fee, 2) }}</div>
+            <span class="text-xs text-slate-400">Base: {{ $appCurrencySymbol ?? \App\Support\CountryProfile::currencySymbol() }}{{ number_format($course->base_fee) }} + {{ $course->gst_percentage }}% {{ \App\Support\CountryProfile::taxLabel() }}</span>
         </div>
 
         <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
@@ -193,7 +193,7 @@
                                 <span class="block text-[11px] text-slate-400">Due: {{ $inst->due_days_offset }} days after admission</span>
                             </div>
                             <div class="text-right">
-                                <strong class="text-emerald-600 font-bold">₹{{ number_format($inst->amount, 2) }}</strong>
+                                <strong class="text-emerald-600 font-bold">{{ $appCurrencySymbol ?? \App\Support\CountryProfile::currencySymbol() }}{{ number_format($inst->amount, 2) }}</strong>
                                 <span class="block text-[10px] text-slate-400">({{ $inst->percentage }}%)</span>
                             </div>
                         </div>

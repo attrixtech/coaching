@@ -18,19 +18,19 @@
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
             <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Gross Collections</span>
-            <div class="text-2xl font-bold text-emerald-600 mt-1">₹{{ number_format($totalCollected, 2) }}</div>
+            <div class="text-2xl font-bold text-emerald-600 mt-1">{{ $appCurrencySymbol ?? \App\Support\CountryProfile::currencySymbol() }}{{ number_format($totalCollected, 2) }}</div>
             <span class="text-xs text-slate-400">Total verified payment settlements</span>
         </div>
 
         <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
             <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Operating Expenses</span>
-            <div class="text-2xl font-bold text-rose-600 mt-1">₹{{ number_format($totalExpenses, 2) }}</div>
+            <div class="text-2xl font-bold text-rose-600 mt-1">{{ $appCurrencySymbol ?? \App\Support\CountryProfile::currencySymbol() }}{{ number_format($totalExpenses, 2) }}</div>
             <span class="text-xs text-slate-400">Branch administrative vouchers</span>
         </div>
 
         <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
             <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Net Operating Surplus (EBITDA)</span>
-            <div class="text-2xl font-bold text-brand-700 mt-1">₹{{ number_format($netIncome, 2) }}</div>
+            <div class="text-2xl font-bold text-brand-700 mt-1">{{ $appCurrencySymbol ?? \App\Support\CountryProfile::currencySymbol() }}{{ number_format($netIncome, 2) }}</div>
             <span class="text-xs text-emerald-600 font-bold">Surplus Margin Positive</span>
         </div>
     </div>
@@ -47,7 +47,7 @@
                 <div>
                     <div class="flex justify-between font-semibold mb-1">
                         <span class="uppercase text-slate-700">{{ $mode }}</span>
-                        <span class="text-slate-900 font-bold">₹{{ number_format($amt, 2) }}</span>
+                        <span class="text-slate-900 font-bold">{{ $appCurrencySymbol ?? \App\Support\CountryProfile::currencySymbol() }}{{ number_format($amt, 2) }}</span>
                     </div>
                     <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
                         <div class="bg-brand-600 h-full" style="width: {{ $totalCollected > 0 ? ($amt / $totalCollected) * 100 : 0 }}%"></div>
@@ -99,7 +99,7 @@
                         <td class="px-4 py-3 font-bold text-slate-900">{{ $br->name }}</td>
                         <td class="px-4 py-3 font-mono text-slate-500">{{ $br->code }}</td>
                         <td class="px-4 py-3">{{ $br->city }}, {{ $br->state }}</td>
-                        <td class="px-4 py-3 font-bold text-emerald-600 text-sm">₹{{ number_format($br->admissions_sum_final_agreed_fee ?? 0, 2) }}</td>
+                        <td class="px-4 py-3 font-bold text-emerald-600 text-sm">{{ $appCurrencySymbol ?? \App\Support\CountryProfile::currencySymbol() }}{{ number_format($br->admissions_sum_final_agreed_fee ?? 0, 2) }}</td>
                     </tr>
                     @endforeach
                 </tbody>

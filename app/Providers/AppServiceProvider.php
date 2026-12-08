@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\View;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schema;
 use App\Models\{SystemSetting, Institute, Company};
+use App\Support\CountryProfile;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -36,13 +37,17 @@ class AppServiceProvider extends ServiceProvider
                         return Company::first();
                     });
 
-                    $instituteName = $settings['institute_name'] ?? $institute?->name ?? 'thrumble.coaching';
+                    $instituteName = $settings['institute_name'] ?? $institute?->name ?? config('branding.name', 'Coaching Institute Suite');
+                    $currencySymbol = $settings['currency_symbol'] ?? CountryProfile::currencySymbol();
+                    $currencyCode = $settings['currency_code'] ?? CountryProfile::currencyCode();
 
                     $view->with([
                         'systemSettings' => $settings,
                         'appInstitute' => $institute,
                         'appCompany' => $company,
                         'appInstituteName' => $instituteName,
+                        'appCurrencySymbol' => $currencySymbol,
+                        'appCurrencyCode' => $currencyCode,
                     ]);
                 }
             } catch (\Throwable $e) {
@@ -50,7 +55,9 @@ class AppServiceProvider extends ServiceProvider
                     'systemSettings' => [],
                     'appInstitute' => null,
                     'appCompany' => null,
-                    'appInstituteName' => 'thrumble.coaching',
+                    'appInstituteName' => config('branding.name', 'Coaching Institute Suite'),
+                    'appCurrencySymbol' => CountryProfile::currencySymbol(),
+                    'appCurrencyCode' => CountryProfile::currencyCode(),
                 ]);
             }
         });

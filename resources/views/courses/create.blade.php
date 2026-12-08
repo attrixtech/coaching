@@ -72,13 +72,13 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Base Course Tuition Fee (₹) <span class="text-rose-500">*</span></label>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Base Course Tuition Fee ({{ $appCurrencySymbol ?? \App\Support\CountryProfile::currencySymbol() }}) <span class="text-rose-500">*</span></label>
                     <input type="number" name="base_fee" value="50000" required min="0" step="100" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:bg-white focus:ring-2 focus:ring-brand-500 focus:outline-none font-bold text-slate-900">
                 </div>
 
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">GST Rate Percentage (%) <span class="text-rose-500">*</span></label>
-                    <input type="number" name="gst_percentage" value="18.00" required step="0.5" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:bg-white focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">{{ \App\Support\CountryProfile::taxLabel() }} Rate Percentage (%) <span class="text-rose-500">*</span></label>
+                    <input type="number" name="gst_percentage" value="{{ \App\Support\CountryProfile::taxRate() }}" required step="0.5" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:bg-white focus:ring-2 focus:ring-brand-500 focus:outline-none">
                 </div>
 
                 <div class="sm:col-span-2">

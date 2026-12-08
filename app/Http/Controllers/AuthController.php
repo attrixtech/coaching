@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use App\Models\{User, Student};
+use App\Support\CountryProfile;
 
 class AuthController extends Controller
 {
@@ -34,8 +35,8 @@ class AuthController extends Controller
         if (filter_var($input, FILTER_VALIDATE_EMAIL)) {
             $user = User::where('email', strtolower($input))->first();
 
-            // Alias fallback: student1.aarav@thrumble.coaching maps to the first seeded student
-            if (!$user && strtolower($input) === 'student1.aarav@thrumble.coaching') {
+            // Alias fallback: demo student email maps to the first seeded student
+            if (!$user && strtolower($input) === CountryProfile::demoEmail('student')) {
                 $user = User::where('user_type', 'student')->first();
             }
         }
@@ -55,7 +56,7 @@ class AuthController extends Controller
 
         // 3. Username shortcuts
         if (!$user) {
-            if (in_array(strtolower($input), ['student', 'student1', 'student@thrumble.coaching'])) {
+            if (in_array(strtolower($input), ['student', 'student1', CountryProfile::demoEmail('student')])) {
                 $user = User::where('user_type', 'student')->first();
             }
         }

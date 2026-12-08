@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use App\Support\CountryProfile;
 use App\Models\{
     Company, Institute, Branch, AcademicSession, Role, Permission, User,
     EnquirySource, Enquiry, EnquiryFollowup, CounsellingSession, DemoClass,
@@ -47,67 +48,80 @@ class DatabaseSeeder extends Seeder
             }
         }
 
+        $seedCountry = CountryProfile::seedCode();
+        $brandName = config('branding.name', 'Coaching Institute Suite');
+        $brandTagline = config('branding.tagline', 'Coaching & Academic Management');
+        $brandDomain = CountryProfile::brandDomain();
+        $taxRate = CountryProfile::taxRate($seedCountry);
+        $taxLabel = CountryProfile::taxLabel($seedCountry);
+        $currencySymbol = CountryProfile::currencySymbol($seedCountry);
+        $currencyCode = CountryProfile::currencyCode($seedCountry);
+
         // 2. Company & Institutes
         $company = Company::create([
-            'name' => 'Thrumble Coaching Pvt. Ltd.',
-            'code' => 'THRUMBLE-CORP',
-            'pan_number' => 'AAACT1234F',
-            'gstin' => '09AAACT1234F1Z5',
-            'email' => 'corporate@thrumble.coaching',
-            'phone' => '+91 98370 43210',
-            'website' => 'https://thrumble.coaching',
-            'address' => 'Thrumble Tower, Block 42, Sanjay Place Commercial Complex',
-            'city' => 'Agra',
-            'state' => 'Uttar Pradesh',
-            'pincode' => '282002',
+            'name' => $brandName,
+            'code' => 'INST-CORP',
+            'pan_number' => null,
+            'gstin' => CountryProfile::taxId($seedCountry),
+            'email' => CountryProfile::brandEmail('corporate'),
+            'phone' => CountryProfile::phone($seedCountry),
+            'website' => 'https://' . $brandDomain,
+            'address' => CountryProfile::street($seedCountry),
+            'city' => CountryProfile::city($seedCountry),
+            'state' => CountryProfile::state($seedCountry),
+            'pincode' => CountryProfile::postalCode($seedCountry),
             'status' => 'active',
         ]);
 
         $inst1 = Institute::create([
             'company_id' => $company->id,
-            'name' => 'thrumble.coaching',
-            'code' => 'THRUMBLE',
-            'tagline' => 'Empowering Careers in Technology, Management & Modern Skills',
-            'email' => 'info@thrumble.coaching',
-            'phone' => '+91 562 401 4567',
+            'name' => $brandName,
+            'code' => 'INST-MAIN',
+            'tagline' => $brandTagline,
+            'email' => CountryProfile::brandEmail('info'),
+            'phone' => CountryProfile::phone($seedCountry),
             'status' => 'active',
         ]);
 
         $inst2 = Institute::create([
             'company_id' => $company->id,
-            'name' => 'thrumble.coaching Junior Science & Test Prep',
-            'code' => 'THRUMBLE-JR',
-            'tagline' => 'Excellence in School Boards, JEE & NEET Foundation',
-            'email' => 'prep@thrumble.coaching',
-            'phone' => '+91 562 401 4568',
+            'name' => $brandName . ' Junior Science & Test Prep',
+            'code' => 'INST-JR',
+            'tagline' => 'Excellence in School Boards & Competitive Foundation',
+            'email' => CountryProfile::brandEmail('prep'),
+            'phone' => CountryProfile::samplePhone(1, $seedCountry),
             'status' => 'active',
         ]);
 
         // 3. Branches (3 branches)
+        $loc0 = CountryProfile::sampleLocation(0, $seedCountry);
+        $loc1 = CountryProfile::sampleLocation(1, $seedCountry);
+        $loc2 = CountryProfile::sampleLocation(2, $seedCountry);
+
         $branchCentral = Branch::create([
             'institute_id' => $inst1->id,
-            'name' => 'Central Campus - Sanjay Place',
-            'code' => 'AGR-CENTRAL',
-            'email' => 'sanjayplace@thrumble.coaching',
-            'phone' => '+91 98370 11001',
-            'address' => '2nd Floor, Block 42, Sanjay Place, Civil Lines',
-            'city' => 'Agra',
-            'state' => 'Uttar Pradesh',
-            'pincode' => '282002',
+            'name' => 'Central Campus - ' . $loc0['city'],
+            'code' => 'BR-CENTRAL',
+            'email' => CountryProfile::brandEmail('central'),
+            'phone' => CountryProfile::samplePhone(0, $seedCountry),
+            'address' => $loc0['street'],
+            'city' => $loc0['city'],
+            'state' => $loc0['state'],
+            'pincode' => $loc0['postal_code'],
             'is_main' => true,
             'status' => 'active',
         ]);
 
         $branchNorth = Branch::create([
             'institute_id' => $inst1->id,
-            'name' => 'North Campus - Kamla Nagar',
-            'code' => 'AGR-NORTH',
-            'email' => 'kamlanagar@thrumble.coaching',
-            'phone' => '+91 98370 11002',
-            'address' => 'Plot 18, Main Market Road, Kamla Nagar',
-            'city' => 'Agra',
-            'state' => 'Uttar Pradesh',
-            'pincode' => '282005',
+            'name' => 'North Campus - ' . $loc1['city'],
+            'code' => 'BR-NORTH',
+            'email' => CountryProfile::brandEmail('north'),
+            'phone' => CountryProfile::samplePhone(1, $seedCountry),
+            'address' => $loc1['street'],
+            'city' => $loc1['city'],
+            'state' => $loc1['state'],
+            'pincode' => $loc1['postal_code'],
             'is_main' => false,
             'status' => 'active',
         ]);
@@ -115,13 +129,13 @@ class DatabaseSeeder extends Seeder
         $branchDigital = Branch::create([
             'institute_id' => $inst1->id,
             'name' => 'Digital & Hybrid Learning Hub',
-            'code' => 'AGR-DIGITAL',
-            'email' => 'online@thrumble.coaching',
-            'phone' => '+91 98370 11003',
-            'address' => 'Cloud Hub, thrumble.coaching Media Center, Fatehabad Road, Tajganj',
-            'city' => 'Agra',
-            'state' => 'Uttar Pradesh',
-            'pincode' => '282001',
+            'code' => 'BR-DIGITAL',
+            'email' => CountryProfile::brandEmail('online'),
+            'phone' => CountryProfile::samplePhone(2, $seedCountry),
+            'address' => 'Cloud Hub, ' . $loc2['street'],
+            'city' => $loc2['city'],
+            'state' => $loc2['state'],
+            'pincode' => $loc2['postal_code'],
             'is_main' => false,
             'status' => 'active',
         ]);
@@ -144,9 +158,9 @@ class DatabaseSeeder extends Seeder
             'company_id' => $company->id,
             'branch_id' => $branchCentral->id,
             'role_id' => $roleModels['super_admin']->id,
-            'name' => 'Director Rajesh Sharma',
-            'email' => 'admin@thrumble.coaching',
-            'phone' => '+91 98370 77771',
+            'name' => 'Director ' . CountryProfile::samplePerson(0, $seedCountry),
+            'email' => CountryProfile::demoEmail('admin'),
+            'phone' => CountryProfile::samplePhone(0, $seedCountry),
             'user_type' => 'super_admin',
             'designation' => 'Managing Director & Principal',
             'status' => 'active',
@@ -158,11 +172,11 @@ class DatabaseSeeder extends Seeder
             'company_id' => $company->id,
             'branch_id' => $branchCentral->id,
             'role_id' => $roleModels['branch_manager']->id,
-            'name' => 'Arun Kumar Verma',
-            'email' => 'manager.central@thrumble.coaching',
-            'phone' => '+91 98370 77772',
+            'name' => CountryProfile::samplePerson(1, $seedCountry),
+            'email' => CountryProfile::demoEmail('manager.central'),
+            'phone' => CountryProfile::samplePhone(1, $seedCountry),
             'user_type' => 'branch_manager',
-            'designation' => 'Branch Head - Sanjay Place',
+            'designation' => 'Branch Head - ' . $loc0['city'],
             'status' => 'active',
             'password' => Hash::make('password123'),
         ]);
@@ -171,29 +185,26 @@ class DatabaseSeeder extends Seeder
             'company_id' => $company->id,
             'branch_id' => $branchNorth->id,
             'role_id' => $roleModels['branch_manager']->id,
-            'name' => 'Meenakshi Sundaram',
-            'email' => 'manager.north@thrumble.coaching',
-            'phone' => '+91 98370 77773',
+            'name' => CountryProfile::samplePerson(2, $seedCountry),
+            'email' => CountryProfile::demoEmail('manager.north'),
+            'phone' => CountryProfile::samplePhone(2, $seedCountry),
             'user_type' => 'branch_manager',
-            'designation' => 'Branch Head - Kamla Nagar',
+            'designation' => 'Branch Head - ' . $loc1['city'],
             'status' => 'active',
             'password' => Hash::make('password123'),
         ]);
 
         // 5 Counsellors
         $counsellors = [];
-        $counsellorNames = [
-            'Priya Nair', 'Vikram Malhotra', 'Sneha Kulkarni', 'Ananya Sengupta', 'Karthik Raman'
-        ];
-        foreach ($counsellorNames as $idx => $name) {
+        for ($idx = 0; $idx < 5; $idx++) {
             $br = $branches[$idx % 3];
             $counsellors[] = User::create([
                 'company_id' => $company->id,
                 'branch_id' => $br->id,
                 'role_id' => $roleModels['counsellor']->id,
-                'name' => $name,
-                'email' => 'counsellor' . ($idx + 1) . '@thrumble.coaching',
-                'phone' => '+91 97777 ' . (20000 + $idx),
+                'name' => CountryProfile::samplePerson(3 + $idx, $seedCountry),
+                'email' => CountryProfile::demoEmail('counsellor' . ($idx + 1)),
+                'phone' => CountryProfile::samplePhone(3 + $idx, $seedCountry),
                 'user_type' => 'counsellor',
                 'designation' => 'Senior Academic Counsellor',
                 'status' => 'active',
@@ -206,9 +217,9 @@ class DatabaseSeeder extends Seeder
             'company_id' => $company->id,
             'branch_id' => $branchCentral->id,
             'role_id' => $roleModels['accountant']->id,
-            'name' => 'Suresh Bhatt',
-            'email' => 'accounts@thrumble.coaching',
-            'phone' => '+91 96666 11111',
+            'name' => CountryProfile::samplePerson(8, $seedCountry),
+            'email' => CountryProfile::demoEmail('accounts'),
+            'phone' => CountryProfile::samplePhone(4, $seedCountry),
             'user_type' => 'accountant',
             'designation' => 'Chief Accounts Officer',
             'status' => 'active',
@@ -217,35 +228,35 @@ class DatabaseSeeder extends Seeder
 
         // 15 Faculty Members
         $facultyMembers = [];
-        $facultyData = [
-            ['Dr. Alok Nath', 'Python & Machine Learning Specialist', 'alok.nath@thrumble.coaching'],
-            ['Sunita Deshmukh', 'Senior Laravel & PHP Architect', 'sunita.d@thrumble.coaching'],
-            ['Rohan Banerjee', 'Flutter & Mobile Development Lead', 'rohan.b@thrumble.coaching'],
-            ['Kavita Krishnan', 'Digital Marketing & Growth Consultant', 'kavita.k@thrumble.coaching'],
-            ['Manish Tiwari', 'AI & Deep Learning Mentor', 'manish.t@thrumble.coaching'],
-            ['Deepika Padukolli', 'Computer Applications & Office Lead', 'deepika.p@thrumble.coaching'],
-            ['Robert D\'Souza', 'Corporate English & Soft Skills Trainer', 'robert.d@thrumble.coaching'],
-            ['Prof. R. C. Mukherjee', 'JEE Advanced Physics Master Faculty', 'rc.mukherjee@thrumble.coaching'],
-            ['Dr. Smita Rao', 'NEET Botany & Zoology Specialist', 'smita.rao@thrumble.coaching'],
-            ['Harish Chandra', 'Senior Mathematics HOD', 'harish.c@thrumble.coaching'],
-            ['Geetha Nambiar', 'Class 10 CBSE Science & Math Faculty', 'geetha.n@thrumble.coaching'],
-            ['CA Vineet Saxena', 'Chartered Accountant & Tally Specialist', 'vineet.s@thrumble.coaching'],
-            ['Nikhil Joshi', 'Full Stack MERN & Cloud Faculty', 'nikhil.j@thrumble.coaching'],
-            ['Tanvi Agarwal', 'UI/UX & Frontend Development Trainer', 'tanvi.a@thrumble.coaching'],
-            ['Pradeep Hegde', 'Quantitative Aptitude & Reasoning Coach', 'pradeep.h@thrumble.coaching'],
+        $facultyDesignations = [
+            'Python & Machine Learning Specialist',
+            'Senior Laravel & PHP Architect',
+            'Flutter & Mobile Development Lead',
+            'Digital Marketing & Growth Consultant',
+            'AI & Deep Learning Mentor',
+            'Computer Applications & Office Lead',
+            'Corporate English & Soft Skills Trainer',
+            'Advanced Physics Master Faculty',
+            'Biology & Life Sciences Specialist',
+            'Senior Mathematics HOD',
+            'Secondary Science & Math Faculty',
+            'Chartered Accountant & Tax Specialist',
+            'Full Stack MERN & Cloud Faculty',
+            'UI/UX & Frontend Development Trainer',
+            'Quantitative Aptitude & Reasoning Coach',
         ];
 
-        foreach ($facultyData as $idx => $f) {
+        foreach ($facultyDesignations as $idx => $designation) {
             $br = $branches[$idx % 3];
             $facultyMembers[] = User::create([
                 'company_id' => $company->id,
                 'branch_id' => $br->id,
                 'role_id' => $roleModels['faculty']->id,
-                'name' => $f[0],
-                'email' => $f[2],
-                'phone' => '+91 95555 ' . (30000 + $idx),
+                'name' => CountryProfile::samplePerson($idx, $seedCountry),
+                'email' => CountryProfile::demoEmail('faculty' . ($idx + 1)),
+                'phone' => CountryProfile::samplePhone($idx, $seedCountry),
                 'user_type' => 'faculty',
-                'designation' => $f[1],
+                'designation' => $designation,
                 'status' => 'active',
                 'password' => Hash::make('password123'),
             ]);
@@ -256,14 +267,14 @@ class DatabaseSeeder extends Seeder
         $roomConfigs = [
             ['Lab 101 - High Performance Coding Lab', 35, '1st Floor', true, true, true],
             ['Lab 102 - Web Dev & Design Studio', 30, '1st Floor', true, true, false],
-            ['Lecture Hall A - Harvard Theatre Style', 60, '2nd Floor', true, true, true],
+            ['Lecture Hall A - Theatre Style', 60, '2nd Floor', true, true, true],
             ['Lecture Hall B - Advanced Tech Suite', 50, '2nd Floor', true, true, true],
             ['Seminar Room C - Digital Boardroom', 25, '3rd Floor', true, true, true],
             ['Classroom 201 - North Tech Lab', 40, 'Ground Floor', true, true, false],
             ['Classroom 202 - North Foundation Hall', 45, '1st Floor', true, true, true],
             ['Classroom 203 - North Language Lab', 30, '1st Floor', true, true, true],
-            ['Digital Studio 1 - Virtual Broadcast Suite', 500, 'Fatehabad Road Studio', true, true, true],
-            ['Digital Studio 2 - Live Webinar Room', 500, 'Fatehabad Road Studio', true, true, true],
+            ['Digital Studio 1 - Virtual Broadcast Suite', 500, 'Digital Broadcast Floor', true, true, true],
+            ['Digital Studio 2 - Live Webinar Room', 500, 'Digital Broadcast Floor', true, true, true],
         ];
 
         foreach ($roomConfigs as $idx => $cfg) {
@@ -304,8 +315,8 @@ class DatabaseSeeder extends Seeder
 
         $courses = [];
         foreach ($coursesData as $c) {
-            $base = $c[5];
-            $gst = round($base * 0.18, 2);
+            $base = CountryProfile::scaledAmount((float) $c[5], $seedCountry);
+            $gst = round($base * ($taxRate / 100), 2);
             $total = $base + $gst;
 
             $course = Course::create([
@@ -317,7 +328,7 @@ class DatabaseSeeder extends Seeder
                 'duration_unit' => $c[3],
                 'delivery_mode' => $c[4],
                 'base_fee' => $base,
-                'gst_percentage' => 18.00,
+                'gst_percentage' => $taxRate,
                 'total_fee' => $total,
                 'description' => $c[7],
                 'status' => 'active',
@@ -487,13 +498,13 @@ class DatabaseSeeder extends Seeder
         }
 
         // 10. 100 Enquiries and Follow-ups
-        $firstNames = ['Aarav', 'Vivaan', 'Aditya', 'Vihaan', 'Arjun', 'Sai', 'Reyansh', 'Ayaan', 'Krishna', 'Ishaan', 'Shaurya', 'Atharva', 'Advik', 'Pranav', 'Kabir', 'Ananya', 'Diya', 'Gauri', 'Aadhya', 'Pari', 'Saanvi', 'Ananya', 'Navya', 'Myra', 'Ira', 'Avani', 'Riya', 'Siya', 'Shanaya', 'Kavya'];
-        $lastNames = ['Patel', 'Sharma', 'Gupta', 'Verma', 'Singh', 'Rao', 'Nair', 'Iyer', 'Reddy', 'Mehta', 'Kulkarni', 'Joshi', 'Chopra', 'Banerjee', 'Das', 'Chatterjee', 'Mishra', 'Pandey', 'Bhat', 'Deshmukh'];
-
         $enquiries = [];
         for ($i = 1; $i <= 100; $i++) {
-            $fn = $firstNames[($i - 1) % count($firstNames)];
-            $ln = $lastNames[($i * 3) % count($lastNames)];
+            $personName = CountryProfile::samplePerson($i - 1, $seedCountry);
+            $nameParts = explode(' ', $personName, 2);
+            $fn = $nameParts[0];
+            $ln = $nameParts[1] ?? 'Candidate';
+            $loc = CountryProfile::sampleLocation($i - 1, $seedCountry);
             $branch = $branches[$i % count($branches)];
             $course = $courses[$i % count($courses)];
             $counsellor = $counsellors[$i % count($counsellors)];
@@ -506,14 +517,14 @@ class DatabaseSeeder extends Seeder
                 'branch_id' => $branch->id,
                 'academic_session_id' => $sessionCurrent->id,
                 'enquiry_no' => 'ENQ-' . date('Y') . '-' . sprintf('%04d', $i),
-                'student_name' => "{$fn} {$ln}",
-                'father_or_guardian_name' => "Manoj {$ln}",
-                'email' => strtolower("{$fn}.{$ln}{$i}@gmail.com"),
-                'phone' => '+91 98' . sprintf('%08d', 10000000 + $i * 73),
-                'alternate_phone' => '+91 97' . sprintf('%08d', 20000000 + $i * 51),
-                'address' => "#{$i}, Sector " . (($i % 10) + 1) . ", Awas Vikas Colony, Sikandra",
-                'city' => 'Agra',
-                'previous_school_or_college' => 'St. Peter\'s College / Dr. Bhimrao Ambedkar University, Agra',
+                'student_name' => $personName,
+                'father_or_guardian_name' => CountryProfile::samplePerson($i + 3, $seedCountry),
+                'email' => strtolower(Str::slug($fn) . '.' . Str::slug($ln) . "{$i}@{$brandDomain}"),
+                'phone' => CountryProfile::samplePhone($i, $seedCountry),
+                'alternate_phone' => CountryProfile::samplePhone($i + 1, $seedCountry),
+                'address' => "#{$i}, " . $loc['street'],
+                'city' => $loc['city'],
+                'previous_school_or_college' => 'Regional Public College, ' . $loc['city'],
                 'previous_percentage_or_grade' => (75 + ($i % 23)) . '%',
                 'interested_course_id' => $course->id,
                 'enquiry_source_id' => $source->id,
@@ -544,8 +555,11 @@ class DatabaseSeeder extends Seeder
         $admissions = [];
         for ($s = 1; $s <= 100; $s++) {
             $enq = $enquiries[($s - 1) % count($enquiries)];
-            $fn = $firstNames[($s * 2) % count($firstNames)];
-            $ln = $lastNames[($s * 5) % count($lastNames)];
+            $studentFullName = CountryProfile::samplePerson($s - 1, $seedCountry);
+            $sParts = explode(' ', $studentFullName, 2);
+            $fn = $sParts[0];
+            $ln = $sParts[1] ?? 'Student';
+            $loc = CountryProfile::sampleLocation($s - 1, $seedCountry);
             $branch = $branches[($s - 1) % count($branches)];
             $course = $courses[($s - 1) % count($courses)];
             $batch = $batches[($s - 1) % count($batches)];
@@ -556,12 +570,15 @@ class DatabaseSeeder extends Seeder
                 'branch_id' => $branch->id,
                 'role_id' => $roleModels['student']->id,
                 'name' => "{$fn} {$ln}",
-                'email' => strtolower("student{$s}.{$fn}@thrumble.coaching"),
-                'phone' => '+91 99' . sprintf('%08d', 11000000 + $s * 67),
+                'email' => strtolower("student{$s}." . Str::slug($fn) . "@{$brandDomain}"),
+                'phone' => CountryProfile::samplePhone($s, $seedCountry),
                 'user_type' => 'student',
                 'status' => 'active',
                 'password' => Hash::make('password123'),
             ]);
+
+            $fatherName = CountryProfile::samplePerson($s + 2, $seedCountry);
+            $motherName = CountryProfile::samplePerson($s + 5, $seedCountry);
 
             $student = Student::create([
                 'branch_id' => $branch->id,
@@ -575,22 +592,22 @@ class DatabaseSeeder extends Seeder
                 'blood_group' => ['A+', 'B+', 'O+', 'AB+'][$s % 4],
                 'email' => $studentUser->email,
                 'phone' => $studentUser->phone,
-                'alternate_phone' => '+91 98' . sprintf('%08d', 30000000 + $s * 81),
-                'current_address' => "Flat {$s}, Block B, Shastri Puram Enclave",
-                'permanent_address' => "House No. " . (100 + $s) . ", Civil Lines, Agra",
-                'city' => 'Agra',
-                'state' => 'Uttar Pradesh',
-                'pincode' => '282002',
-                'father_name' => "Ramesh {$ln}",
-                'father_phone' => '+91 98' . sprintf('%08d', 40000000 + $s * 55),
+                'alternate_phone' => CountryProfile::samplePhone($s + 1, $seedCountry),
+                'current_address' => "Apt {$s}, " . $loc['street'],
+                'permanent_address' => "Unit " . (100 + $s) . ", " . $loc['street'] . ", " . $loc['city'],
+                'city' => $loc['city'],
+                'state' => $loc['state'],
+                'pincode' => $loc['postal_code'],
+                'father_name' => $fatherName,
+                'father_phone' => CountryProfile::samplePhone($s + 2, $seedCountry),
                 'father_occupation' => 'Senior Executive / Business Owner',
-                'mother_name' => "Sunita {$ln}",
-                'mother_phone' => '+91 98' . sprintf('%08d', 50000000 + $s * 55),
-                'guardian_name' => "Ramesh {$ln}",
-                'guardian_phone' => '+91 98' . sprintf('%08d', 40000000 + $s * 55),
+                'mother_name' => $motherName,
+                'mother_phone' => CountryProfile::samplePhone($s + 3, $seedCountry),
+                'guardian_name' => $fatherName,
+                'guardian_phone' => CountryProfile::samplePhone($s + 2, $seedCountry),
                 'guardian_relation' => 'Father',
-                'previous_school' => 'Delhi Public School Agra / St. Conrad\'s Inter College',
-                'previous_qualification' => 'Class 12 / Graduate B.Sc / B.Tech',
+                'previous_school' => 'Regional High School, ' . $loc['city'],
+                'previous_qualification' => 'High School / Undergraduate',
                 'status' => 'active',
             ]);
 
@@ -603,7 +620,7 @@ class DatabaseSeeder extends Seeder
 
             // Create Admission record
             $agreedFee = $course->total_fee;
-            $discount = ($s % 5 == 0) ? 5000 : 0;
+            $discount = ($s % 5 == 0) ? CountryProfile::scaledAmount(5000, $seedCountry) : 0;
             $finalFee = $agreedFee - $discount;
 
             $admission = Admission::create([
@@ -849,10 +866,10 @@ class DatabaseSeeder extends Seeder
                 'voucher_no' => 'EXP-2026-' . sprintf('%04d', $idx + 1),
                 'category' => $exp[2],
                 'title' => $exp[0],
-                'amount' => $exp[1],
+                'amount' => CountryProfile::scaledAmount((float) $exp[1], $seedCountry),
                 'expense_date' => date('Y-m-d', strtotime('-' . ($idx * 3) . ' days')),
-                'payment_method' => $idx % 2 == 0 ? 'bank_transfer' : 'upi',
-                'paid_to' => 'Vendor ' . ($idx + 1) . ' Solutions',
+                'payment_method' => $idx % 2 == 0 ? 'bank_transfer' : 'card',
+                'paid_to' => CountryProfile::sampleCompany($idx, $seedCountry),
                 'reference_no' => 'REF-' . (50000 + $idx),
                 'approved_by' => $adminUser->id,
                 'remarks' => 'Approved under monthly branch operating budget.',
@@ -860,10 +877,11 @@ class DatabaseSeeder extends Seeder
         }
 
         // 19. Announcements
+        $prizeAmount = CountryProfile::formatMoney(CountryProfile::scaledAmount(100000, $seedCountry), 0, $seedCountry);
         Announcement::create([
             'branch_id' => $branchCentral->id,
             'title' => 'Upcoming Hackathon & Code Fest 2026 Announced!',
-            'message' => 'thrumble.coaching is hosting the 48-Hour Full-Stack & AI Hackathon on the last weekend of this month at our Sanjay Place, Agra campus. Cash prizes up to Rs. 1,00,000 for top winning prototypes.',
+            'message' => "{$brandName} is hosting the 48-Hour Full-Stack & AI Hackathon on the last weekend of this month at our {$loc0['city']} campus. Cash prizes up to {$prizeAmount} for top winning prototypes.",
             'target_audience' => 'all',
             'publish_date' => date('Y-m-d'),
             'expire_date' => date('Y-m-d', strtotime('+30 days')),
@@ -884,20 +902,17 @@ class DatabaseSeeder extends Seeder
 
         // 20. System Settings
         $settings = [
-            'institute_name' => 'thrumble.coaching',
-            'currency_symbol' => '₹',
-            'currency_code' => 'INR',
-            'tax_name' => 'GST',
-            'default_tax_rate' => '18',
+            'institute_name' => $brandName,
+            'institute_tagline' => $brandTagline,
+            'currency_symbol' => $currencySymbol,
+            'currency_code' => $currencyCode,
+            'tax_name' => $taxLabel,
+            'default_tax_rate' => (string) $taxRate,
             'sms_gateway_enabled' => '1',
             'whatsapp_alerts_enabled' => '1',
             'email_alerts_enabled' => '1',
             'academic_session_current' => $sessionCurrent->name,
             'attendance_threshold_percentage' => '75',
-            'developed_by' => 'Attrix Technologies',
-            'developed_by_url' => 'https://www.attrixtech.com',
-            'marketed_by' => 'Infusionn Pvt. Ltd.',
-            'marketed_by_url' => 'https://www.infusionn.in',
         ];
 
         foreach ($settings as $k => $v) {

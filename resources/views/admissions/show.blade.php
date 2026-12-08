@@ -49,11 +49,11 @@
 
         <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
             <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Agreed Financial Contract</span>
-            <div class="text-xl font-bold text-slate-900 mt-1">₹{{ number_format($admission->final_agreed_fee, 2) }}</div>
+            <div class="text-xl font-bold text-slate-900 mt-1">{{ $appCurrencySymbol ?? \App\Support\CountryProfile::currencySymbol() }}{{ number_format($admission->final_agreed_fee, 2) }}</div>
             <div class="text-xs text-slate-500 mt-0.5">
                 Installments: <span class="font-semibold">{{ $admission->installments_count }} Period(s)</span>
                 @if($admission->discount_amount > 0)
-                    &bull; <span class="text-emerald-600 font-medium">Scholarship: ₹{{ number_format($admission->discount_amount) }}</span>
+                    &bull; <span class="text-emerald-600 font-medium">Scholarship: {{ $appCurrencySymbol ?? \App\Support\CountryProfile::currencySymbol() }}{{ number_format($admission->discount_amount) }}</span>
                 @endif
             </div>
         </div>
@@ -93,10 +93,10 @@
                         <td class="px-4 py-3 font-mono text-[11px] text-slate-500">
                             {{ date('d M Y', strtotime($due->due_date)) }}
                         </td>
-                        <td class="px-4 py-3 font-bold text-slate-900">₹{{ number_format($due->net_amount, 2) }}</td>
-                        <td class="px-4 py-3 font-bold text-emerald-600">₹{{ number_format($due->paid_amount, 2) }}</td>
+                        <td class="px-4 py-3 font-bold text-slate-900">{{ $appCurrencySymbol ?? \App\Support\CountryProfile::currencySymbol() }}{{ number_format($due->net_amount, 2) }}</td>
+                        <td class="px-4 py-3 font-bold text-emerald-600">{{ $appCurrencySymbol ?? \App\Support\CountryProfile::currencySymbol() }}{{ number_format($due->paid_amount, 2) }}</td>
                         <td class="px-4 py-3 font-bold {{ $due->balance_amount > 0 ? 'text-rose-600' : 'text-slate-400' }}">
-                            ₹{{ number_format($due->balance_amount, 2) }}
+                            {{ $appCurrencySymbol ?? \App\Support\CountryProfile::currencySymbol() }}{{ number_format($due->balance_amount, 2) }}
                         </td>
                         <td class="px-4 py-3">
                             @php

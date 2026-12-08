@@ -22,7 +22,7 @@
         <div>
             <span class="font-bold">Collecting For:</span> {{ $due->student->full_name }} ({{ $due->student->admission_no }})
             <div class="text-[11px] text-indigo-700 mt-0.5">
-                {{ $due->title }} &bull; Outstanding Balance: <strong class="text-rose-600 font-bold">₹{{ number_format($due->balance_amount, 2) }}</strong>
+                {{ $due->title }} &bull; Outstanding Balance: <strong class="text-rose-600 font-bold">{{ $appCurrencySymbol ?? \App\Support\CountryProfile::currencySymbol() }}{{ number_format($due->balance_amount, 2) }}</strong>
             </div>
         </div>
         <span class="text-[10px] uppercase font-bold text-indigo-700 bg-white px-2 py-0.5 rounded shadow-xs">Due #{{ $due->installment_no }}</span>
@@ -41,7 +41,7 @@
                     <select name="student_fee_due_id" required class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 focus:bg-white focus:ring-1 focus:ring-brand-500 focus:outline-none">
                         @foreach(\App\Models\StudentFeeDue::where('status', '!=', 'paid')->with('student')->get() as $d)
                             <option value="{{ $d->id }}">
-                                {{ $d->student->full_name ?? 'Candidate' }} — {{ $d->title }} (Due: ₹{{ number_format($d->balance_amount) }})
+                                {{ $d->student->full_name ?? 'Candidate' }} — {{ $d->title }} (Due: {{ $appCurrencySymbol ?? \App\Support\CountryProfile::currencySymbol() }}{{ number_format($d->balance_amount) }})
                             </option>
                         @endforeach
                     </select>
@@ -55,7 +55,7 @@
                 </div>
 
                 <div>
-                    <label class="block font-semibold text-slate-700 mb-1">Amount Being Settled (₹) <span class="text-rose-500">*</span></label>
+                    <label class="block font-semibold text-slate-700 mb-1">Amount Being Settled ({{ $appCurrencySymbol ?? \App\Support\CountryProfile::currencySymbol() }}) <span class="text-rose-500">*</span></label>
                     <input type="number" name="amount" value="{{ $due ? $due->balance_amount : 10000 }}" required min="1" step="0.5" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 font-bold text-slate-900 text-sm focus:bg-white focus:ring-1 focus:ring-brand-500 focus:outline-none">
                 </div>
             </div>

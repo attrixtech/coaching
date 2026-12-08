@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use Tests\TestCase;
+use App\Support\CountryProfile;
 use App\Models\{
     User, Student, Enquiry, Admission, Batch, Course, StudentFeeDue, Payment,
     Exam, Certificate, Expense, Classroom, Branch, AcademicSession
@@ -15,7 +16,7 @@ class CoachingErpWorkflowTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->admin = User::where('email', 'admin@thrumble.coaching')->first();
+        $this->admin = User::where('email', CountryProfile::demoEmail('admin'))->first();
     }
 
     public function test_guest_is_redirected_to_login(): void
@@ -27,7 +28,7 @@ class CoachingErpWorkflowTest extends TestCase
     public function test_user_can_login_with_valid_credentials(): void
     {
         $response = $this->post('/login', [
-            'email' => 'admin@thrumble.coaching',
+            'email' => CountryProfile::demoEmail('admin'),
             'password' => 'password123',
         ]);
 
@@ -39,7 +40,7 @@ class CoachingErpWorkflowTest extends TestCase
     {
         $response = $this->actingAs($this->admin)->get('/dashboard');
         $response->assertStatus(200);
-        $response->assertSee('thrumble.coaching');
+        $response->assertSee(config('branding.name'));
         $response->assertSee('Executive Operations Dashboard');
     }
 
@@ -372,36 +373,37 @@ class CoachingErpWorkflowTest extends TestCase
         $response->assertSee('Institute Identity & Official Details', false);
 
         // Update Institute Name and Tagline
+        $updatedName = config('branding.name') . ' Premier';
         $updateResponse = $this->actingAs($this->admin)->post('/settings/general', [
-            'institute_name' => 'thrumble.coaching Agra Premier',
+            'institute_name' => $updatedName,
             'institute_tagline' => 'Pioneering Future Leaders in Science & Tech',
-            'institute_code' => 'THRUMBLE-AGR',
-            'institute_email' => 'contact@thrumble.coaching',
-            'currency_symbol' => '₹',
+            'institute_code' => 'INST-PREM',
+            'institute_email' => CountryProfile::brandEmail('contact'),
+            'currency_symbol' => CountryProfile::currencySymbol(),
         ]);
 
         $updateResponse->assertRedirect();
         $updateResponse->assertSessionHas('success');
 
         // Verify Database updates
-        $this->assertEquals('thrumble.coaching Agra Premier', \App\Models\SystemSetting::where('key', 'institute_name')->value('value'));
-        $this->assertEquals('thrumble.coaching Agra Premier', \App\Models\Institute::first()->name);
+        $this->assertEquals($updatedName, \App\Models\SystemSetting::where('key', 'institute_name')->value('value'));
+        $this->assertEquals($updatedName, \App\Models\Institute::first()->name);
 
         // Verify Dashboard and Login render updated Institute Name
         $dashResponse = $this->actingAs($this->admin)->get('/dashboard');
         $dashResponse->assertStatus(200);
-        $dashResponse->assertSee('thrumble.coaching Agra Premier', false);
+        $dashResponse->assertSee($updatedName, false);
 
         \Illuminate\Support\Facades\Auth::logout();
         $loginResponse = $this->get('/login');
         $loginResponse->assertStatus(200);
-        $loginResponse->assertSee('thrumble.coaching Agra Premier', false);
+        $loginResponse->assertSee($updatedName, false);
 
         // Restore original name
         $this->actingAs($this->admin)->post('/settings/general', [
-            'institute_name' => 'thrumble.coaching',
-            'institute_code' => 'THRUMBLE',
-            'institute_email' => 'info@thrumble.coaching',
+            'institute_name' => config('branding.name'),
+            'institute_code' => 'INST-MAIN',
+            'institute_email' => CountryProfile::brandEmail('info'),
         ]);
     }
 }

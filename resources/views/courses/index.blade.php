@@ -59,7 +59,7 @@
             <div class="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between">
                 <div>
                     <span class="text-[10px] text-slate-400 block">Standard Fee (GST Incl.)</span>
-                    <span class="text-base font-extrabold text-slate-900">₹{{ number_format($c->total_fee, 2) }}</span>
+                    <span class="text-base font-extrabold text-slate-900">{{ $appCurrencySymbol ?? \App\Support\CountryProfile::currencySymbol() }}{{ number_format($c->total_fee, 2) }}</span>
                 </div>
                 <a href="{{ route('courses.show', $c) }}" class="px-3 py-1.5 bg-slate-100 hover:bg-brand-50 text-brand-700 rounded-lg text-xs font-semibold transition">
                     Syllabus & Batches

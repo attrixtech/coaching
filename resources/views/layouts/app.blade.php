@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ $title ?? 'Dashboard' }} — {{ $appInstituteName ?? 'thrumble.coaching' }}</title>
+    <title>{{ $title ?? 'Dashboard' }} — {{ $appInstituteName ?? config('branding.name') }}</title>
     <!-- Tailwind CSS CDN for instant styling resilience and fast preview -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.3/dist/cdn.min.js"></script>
@@ -53,9 +53,9 @@
                     </div>
                     <div class="min-w-0">
                         <div class="font-bold text-white text-sm tracking-wide truncate">
-                            {{ $appInstituteName ?? 'thrumble.coaching' }}
+                            {{ $appInstituteName ?? config('branding.name') }}
                         </div>
-                        <div class="text-[10px] text-slate-400 truncate">{{ $systemSettings['institute_tagline'] ?? $appInstitute?->tagline ?? 'Coaching Institute Platform' }}</div>
+                        <div class="text-[10px] text-slate-400 truncate">{{ $systemSettings['institute_tagline'] ?? $appInstitute?->tagline ?? config('branding.tagline') }}</div>
                     </div>
                 </a>
                 <button @click="sidebarOpen = false" class="md:hidden text-slate-400 hover:text-white">
@@ -410,7 +410,7 @@
                     <!-- Institute Brand Pill -->
                     <div class="flex items-center gap-1.5 bg-slate-100 px-2.5 py-1 rounded-full text-[11px] font-medium text-slate-700">
                         <i class="fa-solid fa-building-columns text-brand-600"></i>
-                        <span class="font-bold text-slate-900 truncate max-w-[180px]">{{ $appInstituteName ?? 'thrumble.coaching' }}</span>
+                        <span class="font-bold text-slate-900 truncate max-w-[180px]">{{ $appInstituteName ?? config('branding.name') }}</span>
                     </div>
 
                     <!-- Academic Session Badge -->
@@ -512,15 +512,40 @@
             </main>
 
             <!-- FOOTER -->
+            @php
+                $footerCopyright = config('branding.footer.copyright') ?: ('© ' . date('Y') . ' ' . ($appInstituteName ?? config('branding.name')));
+                $footerLocation = trim(($systemSettings['institute_city'] ?? $appCompany?->city ?? \App\Support\CountryProfile::city()) . ', ' . ($systemSettings['institute_state'] ?? $appCompany?->state ?? \App\Support\CountryProfile::state()), ', ');
+                $showFooterCredits = config('branding.footer.show_credits');
+                $creditText = config('branding.footer.credit_text');
+                $creditUrl = config('branding.footer.credit_url');
+                $secondaryCreditText = config('branding.footer.secondary_credit_text');
+                $secondaryCreditUrl = config('branding.footer.secondary_credit_url');
+            @endphp
             <footer class="bg-white border-t border-slate-200 px-4 py-2.5 text-center text-[11px] text-slate-500">
                 <div>
-                    {{ $appInstituteName ?? 'thrumble.coaching' }} &copy; {{ date('Y') }} &bull; Agra, Uttar Pradesh
+                    {{ $footerCopyright }}@if($footerLocation) &bull; {{ $footerLocation }}@endif
                 </div>
-                <div class="mt-0.5 text-[10px] text-slate-400">
-                    Developed by <a href="https://www.attrixtech.com" target="_blank" rel="noopener noreferrer" class="font-semibold text-slate-600 hover:text-brand-600 transition">Attrix Technologies</a>
-                    &bull;
-                    Marketed by <a href="https://www.infusionn.in" target="_blank" rel="noopener noreferrer" class="font-semibold text-slate-600 hover:text-brand-600 transition">Infusionn Pvt. Ltd.</a>
-                </div>
+                @if($showFooterCredits && ($creditText || $secondaryCreditText))
+                    <div class="mt-0.5 text-[10px] text-slate-400">
+                        @if($creditText)
+                            @if($creditUrl)
+                                <a href="{{ $creditUrl }}" target="_blank" rel="noopener noreferrer" class="font-semibold text-slate-600 hover:text-brand-600 transition">{{ $creditText }}</a>
+                            @else
+                                <span class="font-semibold text-slate-600">{{ $creditText }}</span>
+                            @endif
+                        @endif
+                        @if($creditText && $secondaryCreditText)
+                            &bull;
+                        @endif
+                        @if($secondaryCreditText)
+                            @if($secondaryCreditUrl)
+                                <a href="{{ $secondaryCreditUrl }}" target="_blank" rel="noopener noreferrer" class="font-semibold text-slate-600 hover:text-brand-600 transition">{{ $secondaryCreditText }}</a>
+                            @else
+                                <span class="font-semibold text-slate-600">{{ $secondaryCreditText }}</span>
+                            @endif
+                        @endif
+                    </div>
+                @endif
             </footer>
         </div>
     </div>

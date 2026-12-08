@@ -13,7 +13,7 @@ return [
     |
     */
 
-    'name' => env('APP_NAME', 'thrumble.coaching'),
+    'name' => env('APP_NAME', 'Coaching Institute Suite'),
 
     /*
     |--------------------------------------------------------------------------

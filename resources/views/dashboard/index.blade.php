@@ -13,7 +13,7 @@
                 </span>
             </h1>
             <p class="text-[11px] text-slate-500 mt-0.5">
-                Real-time metrics for <span class="font-semibold text-slate-700">{{ $appInstituteName ?? 'thrumble.coaching' }}</span> across all campuses and active batches.
+                Real-time metrics for <span class="font-semibold text-slate-700">{{ $appInstituteName ?? config('branding.name') }}</span> across all campuses and active batches.
             </p>
         </div>
 
@@ -64,7 +64,7 @@
         <div class="bg-white p-3.5 rounded-xl border border-slate-200/80 shadow-xs flex items-center justify-between">
             <div>
                 <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Total Fee Collected</span>
-                <div class="text-xl font-bold text-emerald-600 mt-0.5">₹{{ number_format($totalFeeCollected, 2) }}</div>
+                <div class="text-xl font-bold text-emerald-600 mt-0.5">{{ $appCurrencySymbol ?? \App\Support\CountryProfile::currencySymbol() }}{{ number_format($totalFeeCollected, 2) }}</div>
                 <div class="text-[10px] text-slate-500 font-medium mt-0.5">
                     50 Receipts Verified
                 </div>
@@ -78,9 +78,9 @@
         <div class="bg-white p-3.5 rounded-xl border border-slate-200/80 shadow-xs flex items-center justify-between">
             <div>
                 <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Net Operating Surplus</span>
-                <div class="text-xl font-bold text-slate-900 mt-0.5">₹{{ number_format($netOperatingBalance, 2) }}</div>
+                <div class="text-xl font-bold text-slate-900 mt-0.5">{{ $appCurrencySymbol ?? \App\Support\CountryProfile::currencySymbol() }}{{ number_format($netOperatingBalance, 2) }}</div>
                 <div class="text-[10px] text-rose-500 font-medium mt-0.5">
-                    Expenses: ₹{{ number_format($totalExpenses, 0) }}
+                    Expenses: {{ $appCurrencySymbol ?? \App\Support\CountryProfile::currencySymbol() }}{{ number_format($totalExpenses, 0) }}
                 </div>
             </div>
             <div class="w-9 h-9 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center text-base">
@@ -212,7 +212,7 @@
                                 <div class="text-[10px] text-slate-400 font-mono">{{ $pay->student->admission_no ?? '' }}</div>
                             </td>
                             <td class="px-3 py-2">
-                                <div class="font-bold text-emerald-600">₹{{ number_format($pay->amount, 2) }}</div>
+                                <div class="font-bold text-emerald-600">{{ $appCurrencySymbol ?? \App\Support\CountryProfile::currencySymbol() }}{{ number_format($pay->amount, 2) }}</div>
                                 <span class="text-[10px] uppercase font-semibold text-slate-500 bg-slate-100 px-1 py-0.2 rounded">
                                     {{ $pay->payment_method }}
                                 </span>
@@ -298,7 +298,7 @@
             data: {
                 labels: ['Fee Collections', 'Operating Expenses', 'Net Operating Surplus'],
                 datasets: [{
-                    label: 'Amount in INR (₹)',
+                    label: 'Amount in {{ $appCurrencyCode ?? \App\Support\CountryProfile::currencyCode() }} ({{ $appCurrencySymbol ?? \App\Support\CountryProfile::currencySymbol() }})',
                     data: [{{ $totalFeeCollected }}, {{ $totalExpenses }}, {{ $netOperatingBalance }}],
                     backgroundColor: ['#10b981', '#f43f5e', '#6366f1'],
                     borderRadius: 6
@@ -314,7 +314,7 @@
                     y: {
                         beginAtZero: true,
                         ticks: {
-                            callback: function(value) { return '₹' + value.toLocaleString(); }
+                            callback: function(value) { return @json($appCurrencySymbol ?? \App\Support\CountryProfile::currencySymbol()) + value.toLocaleString(); }
                         }
                     }
                 }

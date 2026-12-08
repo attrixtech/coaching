@@ -170,7 +170,7 @@
                     <select name="course_id" required @change="updateCourse($event)" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:bg-white focus:ring-2 focus:ring-brand-500 focus:outline-none">
                         @foreach($courses as $c)
                             <option value="{{ $c->id }}" data-fee="{{ $c->total_fee }}" {{ $enquiry && $enquiry->interested_course_id == $c->id ? 'selected' : '' }}>
-                                {{ $c->name }} (₹{{ number_format($c->total_fee) }})
+                                {{ $c->name }} ({{ $appCurrencySymbol ?? \App\Support\CountryProfile::currencySymbol() }}{{ number_format($c->total_fee) }})
                             </option>
                         @endforeach
                     </select>
@@ -218,7 +218,7 @@
 
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1.5">Student Mobile <span class="text-rose-500">*</span></label>
-                        <input type="text" name="phone" value="{{ $enquiry ? $enquiry->phone : old('phone') }}" required placeholder="+91 98765 43210" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:bg-white focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                        <input type="text" name="phone" value="{{ $enquiry ? $enquiry->phone : old('phone') }}" required placeholder="{{ \App\Support\CountryProfile::phone() }}" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:bg-white focus:ring-2 focus:ring-brand-500 focus:outline-none">
                     </div>
 
                     <div>
@@ -239,12 +239,12 @@
 
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1.5">Father / Guardian Phone</label>
-                        <input type="text" name="father_phone" placeholder="+91 98765 00000" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:bg-white focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                        <input type="text" name="father_phone" placeholder="{{ \App\Support\CountryProfile::phone() }}" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:bg-white focus:ring-2 focus:ring-brand-500 focus:outline-none">
                     </div>
 
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1.5">Residential City</label>
-                        <input type="text" name="city" value="Agra" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:bg-white focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                        <input type="text" name="city" value="{{ \App\Support\CountryProfile::city() }}" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:bg-white focus:ring-2 focus:ring-brand-500 focus:outline-none">
                     </div>
                 </div>
             </div>
@@ -264,7 +264,7 @@
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1.5">Base Course Fee (incl. GST)</label>
                         <div class="relative">
-                            <span class="absolute left-3 top-2.5 text-slate-400 font-bold text-xs">₹</span>
+                            <span class="absolute left-3 top-2.5 text-slate-400 font-bold text-xs">{{ $appCurrencySymbol ?? \App\Support\CountryProfile::currencySymbol() }}</span>
                             <input type="number" name="total_course_fee" x-model.number="courseFee" @input="generateDefaultInstallments()" required class="w-full pl-7 pr-3 py-2 text-xs bg-white border border-slate-300 rounded-xl font-bold text-slate-800 focus:ring-2 focus:ring-brand-500 focus:outline-none">
                         </div>
                     </div>
@@ -272,7 +272,7 @@
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1.5">Scholarship / Fee Waiver</label>
                         <div class="relative">
-                            <span class="absolute left-3 top-2.5 text-slate-400 font-bold text-xs">₹</span>
+                            <span class="absolute left-3 top-2.5 text-slate-400 font-bold text-xs">{{ $appCurrencySymbol ?? \App\Support\CountryProfile::currencySymbol() }}</span>
                             <input type="number" name="discount_amount" x-model.number="discount" @input="onDiscountChange()" min="0" class="w-full pl-7 pr-3 py-2 text-xs bg-white border border-slate-300 rounded-xl font-semibold text-emerald-600 focus:ring-2 focus:ring-brand-500 focus:outline-none">
                         </div>
                     </div>
@@ -331,7 +331,7 @@
                                     <th class="py-2.5 px-3 w-16">Seq</th>
                                     <th class="py-2.5 px-3 min-w-[180px]">Installment Title / Milestone</th>
                                     <th class="py-2.5 px-3 min-w-[150px]">Scheduled Due Date</th>
-                                    <th class="py-2.5 px-3 min-w-[160px]">Installment Amount (₹)</th>
+                                    <th class="py-2.5 px-3 min-w-[160px]">Installment Amount ({{ $appCurrencySymbol ?? \App\Support\CountryProfile::currencySymbol() }})</th>
                                     <th class="py-2.5 px-3 text-right w-24">Action</th>
                                 </tr>
                             </thead>
@@ -350,7 +350,7 @@
                                         </td>
                                         <td class="py-2.5 px-3">
                                             <div class="relative">
-                                                <span class="absolute left-2.5 top-1.5 text-slate-400 font-bold text-xs">₹</span>
+                                                <span class="absolute left-2.5 top-1.5 text-slate-400 font-bold text-xs">{{ $appCurrencySymbol ?? \App\Support\CountryProfile::currencySymbol() }}</span>
                                                 <input type="number" step="0.01" min="0" :name="'custom_installments[' + index + '][amount]'" x-model.number="inst.amount" required class="w-full pl-6 pr-2.5 py-1.5 text-xs font-bold text-slate-800 bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:ring-1 focus:ring-brand-500 focus:outline-none">
                                             </div>
                                         </td>
@@ -380,19 +380,19 @@
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-slate-600">
                         <div>
                             <span class="text-[11px] text-slate-400 block">Base Course Fee</span>
-                            <strong class="text-sm text-slate-800">₹<span x-text="courseFee.toLocaleString()"></span></strong>
+                            <strong class="text-sm text-slate-800">{{ $appCurrencySymbol ?? \App\Support\CountryProfile::currencySymbol() }}<span x-text="courseFee.toLocaleString()"></span></strong>
                         </div>
                         <div>
                             <span class="text-[11px] text-slate-400 block">Scholarship Waiver</span>
-                            <strong class="text-sm text-emerald-600">-₹<span x-text="(discount || 0).toLocaleString()"></span></strong>
+                            <strong class="text-sm text-emerald-600">-{{ $appCurrencySymbol ?? \App\Support\CountryProfile::currencySymbol() }}<span x-text="(discount || 0).toLocaleString()"></span></strong>
                         </div>
                         <div>
                             <span class="text-[11px] text-slate-400 block">Base Net Fee</span>
-                            <strong class="text-sm text-slate-800">₹<span x-text="netBaseFee.toLocaleString()"></span></strong>
+                            <strong class="text-sm text-slate-800">{{ $appCurrencySymbol ?? \App\Support\CountryProfile::currencySymbol() }}<span x-text="netBaseFee.toLocaleString()"></span></strong>
                         </div>
                         <div>
                             <span class="text-[11px] text-brand-600 font-semibold block">Total of All Installments</span>
-                            <strong class="text-base text-brand-700">₹<span x-text="totalInstallmentFee.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})"></span></strong>
+                            <strong class="text-base text-brand-700">{{ $appCurrencySymbol ?? \App\Support\CountryProfile::currencySymbol() }}<span x-text="totalInstallmentFee.toLocaleString('{{ str_replace('_', '-', \App\Support\CountryProfile::currencyLocale()) }}', {minimumFractionDigits: 2, maximumFractionDigits: 2})"></span></strong>
                         </div>
                     </div>
 
@@ -400,7 +400,7 @@
                     <div x-show="feePlan === 'installments'" class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
                         <div class="flex items-center gap-2">
                             <span class="text-slate-500 font-medium">Installment Plan Total:</span>
-                            <strong class="text-slate-900 font-mono text-sm">₹<span x-text="totalInstallmentFee.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})"></span></strong>
+                            <strong class="text-slate-900 font-mono text-sm">{{ $appCurrencySymbol ?? \App\Support\CountryProfile::currencySymbol() }}<span x-text="totalInstallmentFee.toLocaleString('{{ str_replace('_', '-', \App\Support\CountryProfile::currencyLocale()) }}', {minimumFractionDigits: 2, maximumFractionDigits: 2})"></span></strong>
                             <span class="text-slate-400 text-[11px]">(across <span x-text="installments.length"></span> periods)</span>
                         </div>
 
@@ -408,13 +408,13 @@
                             <template x-if="feeDifference > 0">
                                 <span class="inline-flex items-center gap-1.5 px-3 py-1 bg-amber-50 border border-amber-200 text-amber-900 rounded-lg text-xs font-bold">
                                     <i class="fa-solid fa-arrow-trend-up text-amber-600"></i>
-                                    <span>+₹<span x-text="feeDifference.toLocaleString('en-IN', {minimumFractionDigits: 2})"></span> Installment Surcharge / Custom Increase</span>
+                                    <span>+{{ $appCurrencySymbol ?? \App\Support\CountryProfile::currencySymbol() }}<span x-text="feeDifference.toLocaleString('{{ str_replace('_', '-', \App\Support\CountryProfile::currencyLocale()) }}', {minimumFractionDigits: 2})"></span> Installment Surcharge / Custom Increase</span>
                                 </span>
                             </template>
                             <template x-if="feeDifference < 0">
                                 <span class="inline-flex items-center gap-1.5 px-3 py-1 bg-emerald-50 border border-emerald-200 text-emerald-900 rounded-lg text-xs font-bold">
                                     <i class="fa-solid fa-arrow-trend-down text-emerald-600"></i>
-                                    <span>-₹<span x-text="Math.abs(feeDifference).toLocaleString('en-IN', {minimumFractionDigits: 2})"></span> Custom Adjustment</span>
+                                    <span>-{{ $appCurrencySymbol ?? \App\Support\CountryProfile::currencySymbol() }}<span x-text="Math.abs(feeDifference).toLocaleString('{{ str_replace('_', '-', \App\Support\CountryProfile::currencyLocale()) }}', {minimumFractionDigits: 2})"></span> Custom Adjustment</span>
                                 </span>
                             </template>
                             <template x-if="feeDifference === 0">
@@ -433,14 +433,14 @@
                         <div>
                             <label class="block text-xs font-semibold text-slate-700 mb-1.5">Collect Down-Payment Now (Optional)</label>
                             <div class="relative">
-                                <span class="absolute left-3 top-2.5 text-slate-400 font-bold text-xs">₹</span>
+                                <span class="absolute left-3 top-2.5 text-slate-400 font-bold text-xs">{{ $appCurrencySymbol ?? \App\Support\CountryProfile::currencySymbol() }}</span>
                                 <input type="number" name="collected_downpayment" x-model.number="collectedDownpayment" placeholder="e.g. 15000" class="w-full pl-7 pr-3 py-2 text-xs bg-white border border-slate-300 rounded-xl font-bold text-emerald-600 focus:ring-2 focus:ring-brand-500 focus:outline-none">
                             </div>
                             <span class="text-[10px] text-slate-400 mt-1 block">
                                 <template x-if="collectedDownpayment > 0">
                                     <span class="text-emerald-700 font-semibold">
                                         <i class="fa-solid fa-receipt mr-1"></i>
-                                        ₹<span x-text="(parseFloat(collectedDownpayment) || 0).toLocaleString()"></span> will be paid immediately for 1st installment with an official receipt.
+                                        {{ $appCurrencySymbol ?? \App\Support\CountryProfile::currencySymbol() }}<span x-text="(parseFloat(collectedDownpayment) || 0).toLocaleString()"></span> will be paid immediately for 1st installment with an official receipt.
                                     </span>
                                 </template>
                                 <template x-if="!collectedDownpayment || collectedDownpayment <= 0">

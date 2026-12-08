@@ -88,13 +88,13 @@
 
                     <div>
                         <span class="text-slate-400 block text-[11px]">Campus / Branch</span>
-                        <span class="font-semibold text-slate-900">{{ $enquiry->branch->name ?? 'Sanjay Place, Agra' }}</span>
+                        <span class="font-semibold text-slate-900">{{ $enquiry->branch->name ?? \App\Support\CountryProfile::city() }}</span>
                     </div>
 
                     <div>
                         <span class="text-slate-400 block text-[11px]">Interested Course</span>
                         <span class="font-bold text-brand-700">{{ $enquiry->course->name ?? 'Course' }}</span>
-                        <span class="text-slate-500 block text-[10px]">Total Standard Fee: ₹{{ number_format($enquiry->course->total_fee ?? 0) }}</span>
+                        <span class="text-slate-500 block text-[10px]">Total Standard Fee: {{ $appCurrencySymbol ?? \App\Support\CountryProfile::currencySymbol() }}{{ number_format($enquiry->course->total_fee ?? 0) }}</span>
                     </div>
 
                     <div>

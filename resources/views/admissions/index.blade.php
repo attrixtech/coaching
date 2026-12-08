@@ -83,9 +83,9 @@
                         </td>
                         <td class="px-4 py-3 font-medium">{{ $adm->branch->name ?? 'Campus' }}</td>
                         <td class="px-4 py-3">
-                            <div class="font-bold text-slate-900">₹{{ number_format($adm->final_agreed_fee, 2) }}</div>
+                            <div class="font-bold text-slate-900">{{ $appCurrencySymbol ?? \App\Support\CountryProfile::currencySymbol() }}{{ number_format($adm->final_agreed_fee, 2) }}</div>
                             @if($adm->discount_amount > 0)
-                                <span class="text-[10px] text-emerald-600 font-medium">Waived: ₹{{ number_format($adm->discount_amount) }}</span>
+                                <span class="text-[10px] text-emerald-600 font-medium">Waived: {{ $appCurrencySymbol ?? \App\Support\CountryProfile::currencySymbol() }}{{ number_format($adm->discount_amount) }}</span>
                             @endif
                         </td>
                         <td class="px-4 py-3 font-mono text-[11px] text-slate-500">

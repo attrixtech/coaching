@@ -61,7 +61,7 @@
 
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1.5">Primary Mobile Number <span class="text-rose-500">*</span></label>
-                        <input type="text" name="phone" value="{{ old('phone') }}" required placeholder="+91 98765 43210" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:bg-white focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                        <input type="text" name="phone" value="{{ old('phone') }}" required placeholder="{{ \App\Support\CountryProfile::phone() }}" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:bg-white focus:ring-2 focus:ring-brand-500 focus:outline-none">
                     </div>
 
                     <div>
@@ -76,7 +76,7 @@
 
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1.5">Residential City</label>
-                        <input type="text" name="city" value="Agra" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:bg-white focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                        <input type="text" name="city" value="{{ \App\Support\CountryProfile::city() }}" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:bg-white focus:ring-2 focus:ring-brand-500 focus:outline-none">
                     </div>
                 </div>
             </div>
@@ -89,7 +89,7 @@
                         <label class="block text-xs font-semibold text-slate-700 mb-1.5">Interested Course <span class="text-rose-500">*</span></label>
                         <select name="interested_course_id" required class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:bg-white focus:ring-2 focus:ring-brand-500 focus:outline-none">
                             @foreach($courses as $c)
-                                <option value="{{ $c->id }}">{{ $c->name }} (₹{{ number_format($c->total_fee) }})</option>
+                                <option value="{{ $c->id }}">{{ $c->name }} ({{ $appCurrencySymbol ?? \App\Support\CountryProfile::currencySymbol() }}{{ number_format($c->total_fee) }})</option>
                             @endforeach
                         </select>
                     </div>

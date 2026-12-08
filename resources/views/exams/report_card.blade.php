@@ -27,7 +27,7 @@
                     <i class="fa-solid fa-award"></i>
                 </div>
                 <div>
-                    <h1 class="text-xl font-black text-slate-900 uppercase tracking-tight">{{ $appInstituteName ?? 'thrumble.coaching' }}</h1>
+                    <h1 class="text-xl font-black text-slate-900 uppercase tracking-tight">{{ $appInstituteName ?? config('branding.name') }}</h1>
                     <div class="text-[11px] text-slate-500 font-medium">Department of Examinations & Academic Evaluation</div>
                     <div class="text-[10px] text-slate-400 font-mono mt-0.5">Autonomous Assessment Division &bull; Central Campus</div>
                 </div>
@@ -49,7 +49,7 @@
                 <div class="text-sm font-bold text-slate-900">{{ $student->full_name }}</div>
                 <div class="text-[11px] text-slate-600">Admission No: <strong class="font-mono">{{ $student->admission_no }}</strong></div>
                 <div class="text-[11px] text-slate-600">Roll No: <strong class="font-mono">{{ $student->roll_no }}</strong></div>
-                <div class="text-[11px] text-slate-600">Campus: <span>{{ $student->branch->name ?? 'Sanjay Place, Agra' }}</span></div>
+                <div class="text-[11px] text-slate-600">Campus: <span>{{ $student->branch->name ?? \App\Support\CountryProfile::city() }}</span></div>
             </div>
 
             <div class="space-y-1.5">
@@ -122,8 +122,8 @@
 
             <div class="text-center">
                 <div class="w-32 border-b border-slate-400 mb-1"></div>
-                <span class="font-bold text-slate-700 text-[11px] block">Dr. Rajesh Sharma</span>
-                <span class="text-[10px] text-slate-400 uppercase">Controller of Examinations</span>
+                <span class="font-bold text-slate-700 text-[11px] block">Controller of Examinations</span>
+                <span class="text-[10px] text-slate-400 uppercase">Academic Council</span>
             </div>
         </div>
 
